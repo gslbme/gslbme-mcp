@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 
 ## [Unreleased]
 
+## [0.1.1]
+
+- New name in the MCP Registry, which can be found by more terms: `io.github.gslbme/gslbme-geodns-load-balancing-failover`.
+  The entry `io.github.gslbme/gslbme-mcp` is withdrawn. The program and the image keep their names.
+
 ## [0.1.0]
 
 First version.

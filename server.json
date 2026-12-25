@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.gslbme/gslbme-mcp",
-  "title": "GSLB.me",
-  "description": "Manage DNS zones, records and geohosts on GSLB.me, and read their statistics.",
+  "name": "io.github.gslbme/gslbme-geodns-load-balancing-failover",
+  "title": "GSLB.me: DNS, GeoDNS and Global Load Balancing",
+  "description": "Manage DNS records, GeoDNS, global server load balancing (GSLB) and failover; see traffic statistics",
   "repository": {
     "url": "https://github.com/gslbme/gslbme-mcp",
     "source": "github"
   },
   "websiteUrl": "https://www.gslb.me/manage-dns-with-ai/",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/gslbme/gslbme-mcp:v0.1.0",
+      "identifier": "ghcr.io/gslbme/gslbme-mcp:v0.1.1",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         { "name": "GSLBME_USERNAME", "description": "Username of your GSLB.me account", "isRequired": true },

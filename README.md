@@ -1,6 +1,7 @@
 # MCP server for GSLB.me
 
 Manage your [GSLB.me](https://www.gslb.me) DNS by talking to an AI assistant: zones, records, geohosts and targets, with their statistics.
+It covers DNS management, global server load balancing (GSLB), GeoDNS and failover between servers.
 
 This is a server for the [Model Context Protocol](https://modelcontextprotocol.io), so it works with Claude, Gemini,
 ChatGPT, local models in Ollama, Cursor, VS Code and other MCP clients. It uses only the [GSLB.me REST API v3.0](https://docs.gslb.me/api-v3/).

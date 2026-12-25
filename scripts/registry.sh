@@ -22,6 +22,8 @@ tar -xzf "$work/$archive" -C "$work" mcp-publisher
 jq --arg tag "$tag" '.version = ($tag | ltrimstr("v"))
   | .packages[].identifier |= sub(":[^:/]*$"; ":" + $tag)' server.json > "$work/server.json"
 name=$(jq -r .name "$work/server.json")
+# The name before 0.1.1. The registry does not allow a server under two names.
+former=io.github.gslbme/gslbme-mcp
 image=$(jq -r '.packages[0].identifier' "$work/server.json")
 # The registry accepts the image only if it has this label.
 if ! grep -qF "LABEL io.modelcontextprotocol.server.name=\"$name\"" Dockerfile; then
@@ -47,3 +49,9 @@ fi
 # An identical version that is already there is no error, so a job can run again.
 "$work/mcp-publisher" publish --skip-existing "$work/server.json"
 echo "$name ${tag#v} is in the MCP Registry"
+
+# This list has no withdrawn versions, so it is empty after the first time.
+listed=$(curl -sS --retry 3 "https://registry.modelcontextprotocol.io/v0.1/servers/${former/\//%2F}/versions" | jq '.servers // [] | length')
+if [ "$listed" != 0 ]; then
+  "$work/mcp-publisher" status --status deleted --all-versions --yes --message "Renamed to $name" "$former"
+fi

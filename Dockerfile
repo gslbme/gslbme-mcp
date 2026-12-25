@@ -17,7 +17,7 @@ ENTRYPOINT ["/mock-api", "--listen=:9090"]
 
 FROM gcr.io/distroless/static-debian13:nonroot AS server
 # Proves to the MCP Registry that the image belongs to the name in server.json.
-LABEL io.modelcontextprotocol.server.name="io.github.gslbme/gslbme-mcp"
+LABEL io.modelcontextprotocol.server.name="io.github.gslbme/gslbme-geodns-load-balancing-failover"
 COPY --from=build /out/gslbme-mcp /gslbme-mcp
 EXPOSE 8080
 ENTRYPOINT ["/gslbme-mcp"]
