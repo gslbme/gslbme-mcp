@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gslbme/gslbme-mcp",
+  "title": "GSLB.me",
+  "description": "Manage DNS zones, records and geohosts on GSLB.me, and read their statistics.",
+  "repository": {
+    "url": "https://github.com/gslbme/gslbme-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://www.gslb.me/manage-dns-with-ai/",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/gslbme/gslbme-mcp:v0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "GSLBME_USERNAME", "description": "Username of your GSLB.me account", "isRequired": true },
+        { "name": "GSLBME_PASSWORD", "description": "API password, set in the GSLB.me console", "isRequired": true, "isSecret": true },
+        { "name": "GSLBME_ACCESS", "description": "What the assistant may do", "default": "read", "choices": ["read", "write", "full"] },
+        { "name": "GSLBME_ZONES", "description": "Only these zones, separated by commas. Empty: all zones" }
+      ]
+    }
+  ]
+}

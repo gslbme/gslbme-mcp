@@ -3,13 +3,14 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
-permissions:
-  contents: write
-  packages: write
+permissions: {}
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
     env:
       IMAGE: ghcr.io/${{ github.repository }}
       TAG: ${{ github.ref_name }}
@@ -35,7 +36,7 @@ jobs:
             --build-arg VERSION="$TAG" --provenance=true --sbom=true \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.version=$TAG" \
-            --label "org.opencontainers.image.licenses=MIT" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" \
             "${tags[@]}" --push .
       - name: Publish the release
         env:
@@ -46,3 +47,19 @@ jobs:
           flags=(); case "$TAG" in *-*) flags+=(--prerelease) ;; esac
           scripts/package.sh "$TAG"
           gh release create "$TAG" dist/* --title "$TAG" --notes-file notes.md "${flags[@]}"
+
+  # A job of its own, so that it can run again without a new release. Versions
+  # such as v1.0.0-rc.1 are not published there.
+  registry:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # the login at the MCP Registry, instead of a stored token
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish to the MCP Registry
+        run: scripts/registry.sh "$GITHUB_REF_NAME" publish

@@ -10,7 +10,7 @@
   "repository": { "type": "git", "url": "https://github.com/gslbme/gslbme-mcp" },
   "documentation": "https://github.com/gslbme/gslbme-mcp#readme",
   "support": "https://github.com/gslbme/gslbme-mcp/issues",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": ["dns", "gslb", "load balancing", "geohost"],
   "server": {
     "type": "binary",

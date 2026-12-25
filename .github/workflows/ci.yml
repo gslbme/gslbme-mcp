@@ -52,6 +52,8 @@ jobs:
           unzip -q ../dist/gslbme-mcp_0.0.0-ci_linux_amd64.mcpb
           npx --yes @anthropic-ai/mcpb@2.1.2 validate manifest.json
           server/gslbme-mcp --version
+      - name: Description for the MCP Registry
+        run: scripts/registry.sh v0.0.0-ci
       - name: Image
         run: |
           docker build -t gslbme-mcp:ci .
