@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "gslbme-mcp",
+  "display_name": "GSLB.me",
+  "version": "0.0.0",
+  "description": "Manage DNS zones, records and geohosts on GSLB.me, and see their statistics.",
+  "long_description": "Lets Claude list and change the zones, records, geohosts and targets of your GSLB.me account through the REST API v3.0, and read query statistics and graphs. Choose in the settings whether it may only read, also change, or also delete whole zones and geohosts.",
+  "author": { "name": "gslbme-mcp contributors", "url": "https://github.com/gslbme" },
+  "repository": { "type": "git", "url": "https://github.com/gslbme/gslbme-mcp" },
+  "documentation": "https://github.com/gslbme/gslbme-mcp#readme",
+  "support": "https://github.com/gslbme/gslbme-mcp/issues",
+  "license": "MIT",
+  "keywords": ["dns", "gslb", "load balancing", "geohost"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/gslbme-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/gslbme-mcp",
+      "args": [],
+      "env": {
+        "GSLBME_USERNAME": "${user_config.username}",
+        "GSLBME_PASSWORD": "${user_config.password}",
+        "GSLBME_ACCESS": "${user_config.access}",
+        "GSLBME_ZONES": "${user_config.zones}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "username": {
+      "type": "string",
+      "title": "Username",
+      "description": "The username of your GSLB.me account.",
+      "required": true
+    },
+    "password": {
+      "type": "string",
+      "title": "API password",
+      "description": "The API password set in the GSLB.me console.",
+      "required": true,
+      "sensitive": true
+    },
+    "access": {
+      "type": "string",
+      "title": "Access level",
+      "description": "read: look only. write: also change records, geohosts and targets. full: also delete whole zones and geohosts.",
+      "default": "write"
+    },
+    "zones": {
+      "type": "string",
+      "title": "Only these zones",
+      "description": "Names separated by commas, such as example.com,example.org. Leave empty for all zones.",
+      "default": ""
+    }
+  },
+  "compatibility": { "platforms": ["PLATFORM"] }
+}

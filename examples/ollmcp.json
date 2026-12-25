@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "gslbme": {
+      "command": "/usr/local/bin/gslbme-mcp",
+      "args": [],
+      "env": {
+        "GSLBME_USERNAME": "you@example.com",
+        "GSLBME_PASSWORD_FILE": "/home/you/.config/gslbme/password",
+        "GSLBME_ACCESS": "read"
+      }
+    }
+  }
+}

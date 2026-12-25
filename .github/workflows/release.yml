@@ -1,0 +1,48 @@
+name: Release
+# git tag -a v0.1.0 -m v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable # with the latest security fixes
+          cache: false
+      - run: go test ./...
+      - name: Build and push the image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          image=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx create --use
+          tags=(--tag "$image:$TAG")
+          case "$TAG" in *-*) ;; *) tags+=(--tag "$image:latest") ;; esac
+          docker buildx build --platform linux/amd64,linux/arm64 --target server \
+            --build-arg VERSION="$TAG" --provenance=true --sbom=true \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$TAG" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            "${tags[@]}" --push .
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The section of this version in CHANGELOG.md.
+          awk -v v="${TAG#v}" '/^## /{p=index($0,"["v"]")>0;next} p' CHANGELOG.md > notes.md
+          flags=(); case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+          scripts/package.sh "$TAG"
+          gh release create "$TAG" dist/* --title "$TAG" --notes-file notes.md "${flags[@]}"

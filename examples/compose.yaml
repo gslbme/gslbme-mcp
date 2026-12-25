@@ -1,0 +1,37 @@
+# The server for a team, behind Caddy, which gets a certificate by itself.
+#
+#   mkdir secrets
+#   printf %s 'you@example.com' > secrets/username
+#   read -rsp 'API password: ' p; printf %s "$p" > secrets/password
+#   openssl rand -hex 32 > secrets/token
+#   chmod 644 secrets/* && chmod 700 secrets   # the container is not root
+#   MCP_HOST=mcp.example.com docker compose up -d
+services:
+  gslbme-mcp:
+    image: ghcr.io/gslbme/gslbme-mcp:latest
+    command: ["--http", ":8080"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GSLBME_USERNAME_FILE: /run/secrets/username
+      GSLBME_PASSWORD_FILE: /run/secrets/password
+      GSLBME_MCP_TOKEN_FILE: /run/secrets/token
+      GSLBME_ACCESS: write
+    secrets: [username, password, token]
+
+  caddy:
+    image: caddy:2
+    command: ["caddy", "reverse-proxy", "--from", "${MCP_HOST:?set MCP_HOST}", "--to", "gslbme-mcp:8080"]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+
+secrets:
+  username: { file: secrets/username }
+  password: { file: secrets/password }
+  token: { file: secrets/token }
+
+volumes:
+  caddy:

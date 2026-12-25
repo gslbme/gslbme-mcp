@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "gslbme": {
+      "command": "gslbme-mcp",
+      "env": {
+        "GSLBME_USERNAME": "${GSLBME_USERNAME}",
+        "GSLBME_PASSWORD": "${GSLBME_PASSWORD}",
+        "GSLBME_ACCESS": "read"
+      }
+    }
+  }
+}

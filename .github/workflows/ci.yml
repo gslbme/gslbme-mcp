@@ -1,0 +1,66 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version in go.mod, and the newest one.
+        go: ["1.27.0", "stable"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+      - run: go mod tidy -diff
+      - run: go vet ./...
+      - run: go test -race ./...
+      - if: matrix.go == 'stable'
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.14.0
+      - name: Known vulnerabilities
+        if: matrix.go == 'stable' # old versions of Go have some themselves
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: Release files
+        run: scripts/package.sh v0.0.0-ci
+      - name: Claude Desktop bundle
+        run: |
+          mkdir bundle && cd bundle
+          unzip -q ../dist/gslbme-mcp_0.0.0-ci_linux_amd64.mcpb
+          npx --yes @anthropic-ai/mcpb@2.1.2 validate manifest.json
+          server/gslbme-mcp --version
+      - name: Image
+        run: |
+          docker build -t gslbme-mcp:ci .
+          docker build --target mock-api -t gslbme-mock-api:ci .
+          docker network create ci
+          docker run -d --network ci --name api gslbme-mock-api:ci
+          sleep 1
+          docker run --rm --network ci --read-only --cap-drop ALL \
+            gslbme-mcp:ci --version
+          docker run --rm --network container:api --read-only --cap-drop ALL \
+            -e GSLBME_API_URL=http://127.0.0.1:9090/3.0 -e GSLBME_USERNAME=demo@example.com -e GSLBME_PASSWORD=demo \
+            gslbme-mcp:ci check
