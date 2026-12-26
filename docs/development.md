@@ -42,24 +42,3 @@ Use a test account: the zone counts for the plan while the test runs.
 1. Add it in `internal/tools`, with `add` and the right `kind`. The kind decides the access level and what clients are told about it.
 2. Write the descriptions for a model that knows nothing about GSLB.me: what it does, what goes live, what cannot be undone.
 3. Add a test, also for what must be refused, then run `make docs` and add the tool to the table in `README.md`.
-
-## Release
-
-1. Move the entries under "Unreleased" in `CHANGELOG.md` to a new version.
-2. `git tag -a v0.1.0 -m v0.1.0 && git push origin v0.1.0`
-
-The workflow publishes the image at `ghcr.io/gslbme/gslbme-mcp`, and a release with the programs, the Claude Desktop bundles and their
-checksums. Then it publishes the version in the [MCP Registry](https://registry.modelcontextprotocol.io) as
-`io.github.gslbme/gslbme-geodns-load-balancing-failover`.
-It needs no token or secret for that: the registry trusts the identity that GitHub gives to workflows of this organization.
-
-**The first release** stops at the job `registry`, because GitHub makes a new image private and the registry cannot read it. Make the image
-public (Packages, gslbme-mcp, Package settings, Change visibility), then open the run under Actions and choose "Re-run failed jobs".
-
-The search of the registry looks only at the name, which is why the name has the main terms in it. Do not change it without need: a new
-name is a new entry. `former` in `scripts/registry.sh` has the old name, and the script withdraws that entry after it has published the new
-one, because the registry does not allow the same server under two names.
-
-The description in the registry comes from `server.json`. Its version and image tag are set from the git tag, so they need no change for a
-release. `scripts/registry.sh v1.2.3` checks the file without publishing. A version in the registry cannot be changed afterwards: correct
-the file and release a new version. Versions with a dash, such as `v1.0.0-rc.1`, are not published there.
