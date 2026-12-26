@@ -35,7 +35,7 @@ enough: you do not need access to GitHub. The first build downloads the librarie
 unzip gslbme-mcp.zip      # or: git clone https://github.com/gslbme/gslbme-mcp
 cd gslbme-mcp             # the directory with go.mod in it
 go build -o bin/gslbme-mcp ./cmd/gslbme-mcp
-bin/gslbme-mcp --version
+./bin/gslbme-mcp --version
 ```
 
 On Windows, in PowerShell: `go build -o bin\gslbme-mcp.exe .\cmd\gslbme-mcp`
