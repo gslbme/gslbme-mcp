@@ -1,3 +1,5 @@
+[![M8ven Score](https://m8ven.ai/badge/mcp/gslbme-gslbme-mcp-uaxsjs?v=c0137bc5a0e75a0aa77a13ec05adb28a)](https://m8ven.ai/mcp/gslbme-gslbme-mcp-uaxsjs?s=readme)
+
 # MCP server for GSLB.me
 
 Manage your [GSLB.me](https://www.gslb.me) DNS by talking to an AI assistant: zones, records, geohosts and targets, with their statistics.
