@@ -1,4 +1,5 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/gslbme-gslbme-mcp-uaxsjs?v=c0137bc5a0e75a0aa77a13ec05adb28a)](https://m8ven.ai/mcp/gslbme-gslbme-mcp-uaxsjs?s=readme)
+[![GSLB.me: DNS, GeoDNS and Global Load Balancing MCP on mcprush](https://mcprush.com/badge/gslb-me-dns-geodns-and-global-load-balancing-mcp/score.svg?theme=light)](https://mcprush.com/to/gslb-me-dns-geodns-and-global-load-balancing-mcp?ref=badge)
 
 # MCP server for GSLB.me
 
